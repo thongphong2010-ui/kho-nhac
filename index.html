@@ -416,6 +416,22 @@
       } catch (e) {
         errBox.textContent = "Không đọc được songs.json: " + e.message;
       }
+
+      try {
+        const ytRes = await fetch("./youtube.json?v=" + Date.now(), { cache: "no-store" });
+        if (ytRes.ok) {
+          const baseYt = await ytRes.json();
+          if (Array.isArray(baseYt) && baseYt.length) {
+            const extraYt = loadJson(YT_KEY, []);
+            const merged = [...baseYt];
+            for (const item of extraYt) {
+              if (!merged.some(x => x.videoId === item.videoId)) merged.push(item);
+            }
+            saveJson(YT_KEY, merged);
+          }
+        }
+      } catch {}
+
       render();
     }
     init();
