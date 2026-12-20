@@ -10,7 +10,7 @@
   <style>
     :root { --bg:#0b1120; --card:#151e32; --line:#26334d; --text:#f1f5f9; --muted:#94a3b8; --pink:#ec4899; --red:#ef4444; }
     * { box-sizing:border-box; }
-    body { margin:0; padding:16px 16px 128px; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); }
+    body { margin:0; padding:16px 16px 136px; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); }
     .wrap { max-width:960px; margin:0 auto; }
     h1 { text-align:center; font-size:1.45rem; margin:6px 0 12px; color:#f472b6; }
     .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
@@ -40,7 +40,8 @@
     .yt-box { display:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px; }
     .yt-box.show { display:block; }
     .yt-frame-wrap { position:relative; width:100%; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#000; }
-    .yt-frame-wrap iframe { width:100%; height:100%; border:0; }
+    .yt-frame-wrap > div, .yt-frame-wrap iframe { width:100%; height:100%; border:0; }
+    .yt-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; }
     .dock { position:fixed; left:0; right:0; bottom:0; background:rgba(15,23,42,0.96); backdrop-filter:blur(12px); border-top:1px solid var(--line); padding:10px 14px; z-index:50; }
     .dock-inner { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:6px; }
     .now { display:flex; align-items:center; gap:10px; }
@@ -50,6 +51,7 @@
     .now-sub { font-size:0.76rem; color:var(--muted); }
     .dock-btns { display:flex; gap:6px; }
     .dock-btns button { padding:7px 11px; border-radius:8px; border:none; background:#334155; color:#fff; font-weight:700; cursor:pointer; }
+    .dock-btns button.on { background:var(--pink); }
     audio { width:100%; height:36px; }
     .err { font-size:0.8rem; color:#fbbf24; margin-bottom:8px; min-height:18px; }
   </style>
@@ -74,8 +76,8 @@
     <div class="panel" id="addPanel">
       <div class="row">
         <input id="inName" type="text" placeholder="Tên bài nhạc">
-        <input id="inArtist" type="text" placeholder="Nghệ sĩ / Kênh (mặc định: DJ HQBABI hoặc YouTube)">
-        <input id="inUrl" type="url" placeholder="Link MP3 (tab DJ) hoặc Link / ID YouTube (tab YouTube)">
+        <input id="inArtist" type="text" placeholder="Nghệ sĩ / Kênh">
+        <input id="inUrl" type="url" placeholder="Link MP3 hoặc Link / ID YouTube">
         <input id="inCover" type="url" placeholder="Link ảnh bìa (.jpg / .png / .webp, không bắt buộc)">
         <input id="inSize" type="text" placeholder="Dung lượng / Ghi chú (không bắt buộc)">
       </div>
@@ -83,7 +85,7 @@
         <button class="btn btn-ok" id="btnAdd" type="button">Lưu vào danh sách</button>
         <button class="btn btn-sub" id="btnCloseAdd" type="button">Đóng</button>
       </div>
-      <div class="note" id="addNote">* Tab DJ: lưu tạm trên máy rồi bấm Copy JSON dán đè vào <b>songs.json</b>. Tab YouTube: lưu trong trình duyệt này (hỗ trợ dán link watch/shorts/youtu.be hoặc ID).</div>
+      <div class="note">* Cả 2 tab đều tự động chuyển bài khi hết (có thể đổi chế độ Liên tục / Lặp 1 / Ngẫu nhiên ở thanh dưới).</div>
     </div>
 
     <div class="panel" id="exportPanel">
@@ -97,9 +99,15 @@
 
     <div class="yt-box" id="ytBox">
       <div class="yt-frame-wrap">
-        <iframe id="ytFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div id="ytPlayerHost"></div>
       </div>
-      <div class="note" id="ytNowText">Chọn 1 bài YouTube bên dưới để phát.</div>
+      <div class="yt-bar">
+        <div class="note" id="ytNowText">Chọn 1 bài YouTube bên dưới để phát.</div>
+        <div class="dock-btns">
+          <button id="ytPrev" type="button">⏮</button>
+          <button id="ytNext" type="button">⏭</button>
+        </div>
+      </div>
     </div>
 
     <div class="err" id="errBox"></div>
@@ -115,6 +123,7 @@
           <div class="now-sub" id="dockArtist">DJ HQBABI</div>
         </div>
         <div class="dock-btns">
+          <button id="btnMode" type="button" title="Chế độ phát">🔁</button>
           <button id="btnPrev" type="button">⏮</button>
           <button id="btnNext" type="button">⏭</button>
         </div>
@@ -126,6 +135,9 @@
   <script>
     const DJ_EXTRA_KEY = "hphong_dj_extra_v1";
     const YT_KEY = "hphong_yt_songs_v1";
+    // 0: tự chuyển liên tục, 1: lặp 1 bài, 2: ngẫu nhiên
+    const MODES = ["🔁 Liên tục", "🔂 Lặp 1", "🔀 Ngẫu nhiên"];
+
     const FALLBACK_COVER = "data:image/svg+xml;utf8," + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">' +
       '<rect width="640" height="400" fill="#0f172a"/>' +
@@ -144,16 +156,19 @@
     const listEl = document.getElementById("list");
     const errBox = document.getElementById("errBox");
     const ytBox = document.getElementById("ytBox");
-    const ytFrame = document.getElementById("ytFrame");
     const ytNowText = document.getElementById("ytNowText");
     const djDock = document.getElementById("djDock");
+    const btnMode = document.getElementById("btnMode");
 
     let mode = "dj";
+    let playMode = 0;
     let baseDj = [];
     let djSongs = [];
     let ytSongs = [];
     let currentDjIdx = -1;
     let currentYtIdx = -1;
+    let ytPlayer = null;
+    let ytApiReady = false;
 
     function loadJson(key, fallback) {
       try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
@@ -174,6 +189,18 @@
       return FALLBACK_COVER;
     }
 
+    function nextIndex(current, len, forceStep = null) {
+      if (!len) return -1;
+      if (forceStep !== null) return (current + forceStep + len) % len;
+      if (playMode === 1) return current;
+      if (playMode === 2 && len > 1) {
+        let r = current;
+        while (r === current) r = Math.floor(Math.random() * len);
+        return r;
+      }
+      return (current + 1) % len;
+    }
+
     function syncMediaSession(song) {
       if (!("mediaSession" in navigator) || !song) return;
       try {
@@ -185,16 +212,23 @@
         });
         navigator.mediaSession.setActionHandler("play", () => player.play());
         navigator.mediaSession.setActionHandler("pause", () => player.pause());
-        navigator.mediaSession.setActionHandler("previoustrack", () => playDj(currentDjIdx - 1));
-        navigator.mediaSession.setActionHandler("nexttrack", () => playDj(currentDjIdx + 1));
+        navigator.mediaSession.setActionHandler("previoustrack", () => playDj(currentDjIdx - 1, true));
+        navigator.mediaSession.setActionHandler("nexttrack", () => playDj(currentDjIdx + 1, true));
       } catch {}
     }
 
-    function playDj(idx) {
+    function playDj(idx, manualStep = false) {
       if (!djSongs.length) return;
-      currentDjIdx = (idx + djSongs.length) % djSongs.length;
+      if (manualStep) {
+        currentDjIdx = (idx + djSongs.length) % djSongs.length;
+      } else {
+        currentDjIdx = idx;
+      }
       const s = djSongs[currentDjIdx];
       errBox.textContent = "";
+      if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+        try { ytPlayer.pauseVideo(); } catch {}
+      }
       document.getElementById("dockCover").src = getCover(s);
       document.getElementById("dockTitle").textContent = s.name;
       document.getElementById("dockArtist").textContent = s.artist || "DJ HQBABI";
@@ -204,16 +238,51 @@
       render();
     }
 
+    function ensureYtPlayer(videoId) {
+      if (!ytApiReady || !window.YT || !window.YT.Player) return false;
+      if (!ytPlayer) {
+        ytPlayer = new YT.Player("ytPlayerHost", {
+          videoId,
+          playerVars: { autoplay: 1, playsinline: 1 },
+          events: {
+            onStateChange: (e) => {
+              if (e.data === YT.PlayerState.ENDED) {
+                const idx = nextIndex(currentYtIdx, ytSongs.length);
+                if (idx >= 0) playYt(idx);
+              }
+            },
+            onError: () => {
+              errBox.textContent = "Video này chặn phát nhúng — bấm App YTB hoặc tự chuyển bài tiếp theo.";
+              setTimeout(() => playYt((currentYtIdx + 1) % ytSongs.length), 1500);
+            }
+          }
+        });
+      } else {
+        ytPlayer.loadVideoById(videoId);
+      }
+      return true;
+    }
+
     function playYt(idx) {
       if (!ytSongs.length) return;
       currentYtIdx = (idx + ytSongs.length) % ytSongs.length;
       const s = ytSongs[currentYtIdx];
       errBox.textContent = "";
       player.pause();
-      ytFrame.src = `https://www.youtube.com/embed/${s.videoId}?autoplay=1&playsinline=1`;
       ytNowText.textContent = `Đang mở: ${s.name}`;
       render();
+      if (!ensureYtPlayer(s.videoId)) {
+        const host = document.getElementById("ytPlayerHost");
+        host.innerHTML = `<iframe src="https://www.youtube.com/embed/${s.videoId}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      }
     }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (mode === "yt" && currentYtIdx >= 0 && ytSongs[currentYtIdx]) {
+        ensureYtPlayer(ytSongs[currentYtIdx].videoId);
+      }
+    };
 
     function render() {
       const extraDj = loadJson(DJ_EXTRA_KEY, []);
@@ -225,6 +294,8 @@
       document.getElementById("tabYt").classList.toggle("active", !isDj);
       ytBox.classList.toggle("show", !isDj);
       djDock.style.display = isDj ? "block" : "none";
+      btnMode.textContent = MODES[playMode].split(" ")[0];
+      btnMode.title = MODES[playMode];
 
       document.getElementById("inUrl").placeholder = isDj
         ? "Link MP3 trực tiếp (GitHub Releases)"
@@ -234,15 +305,15 @@
         : "Tên kênh / Nghệ sĩ (mặc định: YouTube)";
 
       if (isDj) {
-        statusEl.textContent = `DJ HQBABI: ${djSongs.length} bài` + (extraDj.length ? ` (+${extraDj.length} tạm)` : "");
+        statusEl.textContent = `DJ HQBABI: ${djSongs.length} bài • ${MODES[playMode]}`;
         document.getElementById("jsonOut").value = JSON.stringify(djSongs, null, 2);
         listEl.innerHTML = djSongs.map((s, i) => `
-          <div class="card ${i === currentDjIdx ? "active" : ""}" onclick="playDj(${i})">
+          <div class="card ${i === currentDjIdx ? "active" : ""}" onclick="playDj(${i}, true)">
             <img class="cover" src="${getCover(s)}" alt="${s.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}';">
             <div class="title">${s.name}</div>
             <div class="meta">${s.artist || "DJ HQBABI"}${s.size ? " • " + s.size : ""}</div>
             <div class="card-foot" onclick="event.stopPropagation()">
-              <button class="btn" type="button" onclick="playDj(${i})">Phát</button>
+              <button class="btn" type="button" onclick="playDj(${i}, true)">Phát</button>
               <a class="btn btn-sub" href="${s.url}" target="_blank" rel="noopener">Mở / Tải</a>
             </div>
           </div>
@@ -251,7 +322,7 @@
           document.getElementById("dockCover").src = getCover(djSongs[0]);
         }
       } else {
-        statusEl.textContent = `Nhạc YouTube: ${ytSongs.length} bài`;
+        statusEl.textContent = `Nhạc YouTube: ${ytSongs.length} bài • ${MODES[playMode]}`;
         document.getElementById("jsonOut").value = JSON.stringify(ytSongs, null, 2);
         listEl.innerHTML = ytSongs.map((s, i) => `
           <div class="card ${i === currentYtIdx ? "active" : ""}" onclick="playYt(${i})">
@@ -269,9 +340,17 @@
 
     document.getElementById("tabDj").onclick = () => { mode = "dj"; render(); };
     document.getElementById("tabYt").onclick = () => { mode = "yt"; render(); };
-    document.getElementById("btnPrev").onclick = () => playDj(currentDjIdx - 1);
-    document.getElementById("btnNext").onclick = () => playDj(currentDjIdx + 1);
-    player.addEventListener("ended", () => playDj(currentDjIdx + 1));
+    btnMode.onclick = () => { playMode = (playMode + 1) % MODES.length; render(); };
+
+    document.getElementById("btnPrev").onclick = () => playDj(currentDjIdx - 1, true);
+    document.getElementById("btnNext").onclick = () => playDj(currentDjIdx + 1, true);
+    document.getElementById("ytPrev").onclick = () => playYt(currentYtIdx - 1);
+    document.getElementById("ytNext").onclick = () => playYt(currentYtIdx + 1);
+
+    player.addEventListener("ended", () => {
+      const idx = nextIndex(currentDjIdx, djSongs.length);
+      if (idx >= 0) playDj(idx, false);
+    });
     player.addEventListener("error", () => {
       const code = player.error ? player.error.code : 0;
       errBox.textContent = `Lỗi phát MP3 (mã ${code}). Kiểm tra lại link trên GitHub Releases.`;
@@ -341,5 +420,6 @@
     }
     init();
   </script>
+  <script async src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
