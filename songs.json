@@ -1,98 +1,122 @@
 [
   {
     "id": 1,
-    "name": "DAC QUYEN GO NHAC NGUOI.DJ.HQBABI",
+    "name": "D.c.Quy.n.-.NST.-.Go.Nh.c.Ng.i.-.DJ.HQBABI",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "112 MB",
     "source": "GitHub Releases",
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/158ca730f073732d2a62.jpg",
     "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/D.c.Quy.n.-.NST.-.Go.Nh.c.Ng.i.-.DJ.HQBABI.mp3"
   },
   {
     "id": 2,
-    "name": "NST-VIETMIX.BUON.VOL2.-.DJ.Hqbabi",
+    "name": "NST-VIETMIX.BU.N.VOL2.-.DJ.Hqbabi",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "31.6 MB",
     "source": "GitHub Releases",
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/195358970fd48c8ad5c5.jpg",
     "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST-VIETMIX.BU.N.VOL2.-.DJ.Hqbabi.mp3"
   },
   {
     "id": 3,
-    "name": "NST.-.VIETMIX.BUON.VOL2.-.DJ.Hqbabi",
+    "name": "NST.-.VIETMIX.BU.N.VOL2.-.DJ.Hqbabi",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "191 MB",
     "source": "GitHub Releases",
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/253258fe0fbd8ce3d5ac.jpg",
     "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.-.VIETMIX.BU.N.VOL2.-.DJ.Hqbabi.mp3"
   },
   {
     "id": 4,
-    "name": "NST.-.VIETMIX.BUON.VOL3.-.DJ.HQBABI",
+    "name": "NST.-.VIETMIX.BUON.VOL3.-.DJ.Hqbabi",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "191 MB",
     "source": "GitHub Releases",
-    "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.-.VIETMIX.BUON.VOL3.-.DJ.HQBABI.mp3"
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/6382ea26bd653e3b6774.jpg",
+    "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.-.VIETMIX.BUON.VOL3.-.DJ.Hqbabi.mp3"
   },
   {
     "id": 5,
-    "name": "NST.BUON.VOL1.-.DJ.Hqbabi",
+    "name": "NST.BU.N.VOL1.-.DJ.Hqbabi",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "122 MB",
     "source": "GitHub Releases",
-    "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.BU.N.VOL1.-DJ.Hqbabi.mp3"
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/994805df529cd1c2888d.jpg",
+    "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.BU.N.VOL1.-.DJ.Hqbabi.mp3"
   },
   {
     "id": 6,
     "name": "NST.CHILL.-.DJ.Hqbabi",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "76.3 MB",
     "source": "GitHub Releases",
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/a5d22c687b2bf875a13a.jpg",
     "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.CHILL.-.DJ.Hqbabi.mp3"
   },
   {
     "id": 7,
-    "name": "NST.GO.TOI.VOL1-.DJ.Hqbabi",
+    "name": "NST.GO.T.I.VOL1.-.DJ.Hqbabi",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "102 MB",
     "source": "GitHub Releases",
-    "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.GO.T.I.VOL1-.DJ.Hqbabi.mp3"
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/d0e6575a00198347da08.jpg",
+    "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.GO.T.I.VOL1.-.DJ.Hqbabi.mp3"
   },
   {
     "id": 8,
-    "name": "NST.GO.TOI.VOL2.DJ.Hqbabi",
+    "name": "NST.GO.T.I.VOL2.DJ.Hqbabi",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "94.1 MB",
     "source": "GitHub Releases",
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/dbcb26137150f20eab41.jpg",
     "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.GO.T.I.VOL2.DJ.Hqbabi.mp3"
   },
   {
     "id": 9,
-    "name": "NST_GO_TUOI_2026_Full_Style_FUTURE-.DJ.HQBABI",
+    "name": "NST_GO_T.I_2026_Full_Style_FUTURE-.DJ.HQBABI",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "81.9 MB",
     "source": "GitHub Releases",
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/158ca730f073732d2a62.jpg",
     "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST_GO_T.I_2026_Full_Style_FUTURE-.DJ.HQBABI.mp3"
   },
   {
     "id": 10,
     "name": "SET.LEULEU-DJ.HQBABI",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "166 MB",
     "source": "GitHub Releases",
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/1792162812763_4016664078645453794_4016664078645453794_b9ffe5ba7bdc7feb4c63e359d18e3125.jpg",
     "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/SET.LEULEU-DJ.HQBABI.mp3"
   },
   {
     "id": 11,
-    "name": "VIETMIX GO TUOI HQBABI",
+    "name": "VI.T_MIX_GO_T.I_HQBABI",
+    "artist": "DJ HQBABI",
     "type": "music",
     "size": "113 MB",
     "source": "GitHub Releases",
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/1792072086387_4016664078645453794_4016664078645453794_52e3ac1f888316b2d251cbd30ff71b3b.jpg",
     "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/VI.T_MIX_GO_T.I_HQBABI.mp3"
   },
   {
     "id": 12,
-    "name": "VIETMIX.GO.TOI.-.DJ.Hqbabi",
+    "name": "NST.GO.TOI.VOL.3.2026.HQBABI",
+    "artist": "DJ HQBABI",
     "type": "music",
-    "size": "117 MB",
+    "size": "140 MB",
     "source": "GitHub Releases",
-    "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/VIETMIX.GO.TOI.-.DJ.Hqbabi.mp3"
+    "cover": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/1792072086367_4016664078645453794_4016664078645453794_3811226a5004363a84b444f01597642f.jpg",
+    "url": "https://github.com/thongphong2010-ui/kho-nhac/releases/download/v1.0/NST.GO.TOI.VOL.3.2026.HQBABI.mp3"
   }
 ]
