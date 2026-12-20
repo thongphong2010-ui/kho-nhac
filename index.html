@@ -8,71 +8,259 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kho HPhong">
   <style>
-    body { margin:0; padding:16px; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:#0b1120; color:#f1f5f9; }
+    :root { --bg:#0b1120; --card:#151e32; --line:#26334d; --text:#f1f5f9; --muted:#94a3b8; --pink:#ec4899; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:16px 16px 124px; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); }
     .wrap { max-width:960px; margin:0 auto; }
-    h1 { text-align:center; font-size:1.5rem; margin:8px 0 16px; color:#f472b6; }
-    .status { font-size:0.85rem; color:#94a3b8; margin-bottom:14px; text-align:center; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
-    .card { background:#151e32; border:1px solid #26334d; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+    h1 { text-align:center; font-size:1.5rem; margin:6px 0 12px; color:#f472b6; }
+    .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+    .status { font-size:0.85rem; color:var(--muted); }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { display:inline-block; text-align:center; padding:8px 12px; border-radius:8px; background:var(--pink); color:#fff; text-decoration:none; font-size:0.82rem; font-weight:700; border:none; cursor:pointer; }
+    .btn-sub { background:#334155; }
+    .btn-ok { background:#10b981; }
+    .panel { display:none; background:var(--card); border:1px solid #334155; border-radius:12px; padding:14px; margin-bottom:16px; }
+    .panel.show { display:block; }
+    .row { display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:10px; }
+    input, textarea { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #334155; background:var(--bg); color:var(--text); font-size:0.88rem; }
+    textarea { min-height:120px; font-family:monospace; font-size:0.78rem; }
+    .note { font-size:0.78rem; color:var(--muted); margin:6px 0 0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:12px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; cursor:pointer; }
+    .card.active { border-color:#f472b6; box-shadow:0 0 0 1px #f472b6; }
+    .cover { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:10px; background:#0f172a; border:1px solid var(--line); }
     .title { font-weight:700; font-size:0.95rem; word-break:break-word; }
-    .meta { font-size:0.78rem; color:#94a3b8; }
-    audio { width:100%; height:38px; }
-    .err { font-size:0.78rem; color:#fbbf24; min-height:18px; }
-    .btn { display:inline-block; text-align:center; padding:8px 10px; border-radius:8px; background:#ec4899; color:#fff; text-decoration:none; font-size:0.82rem; font-weight:700; }
+    .meta { font-size:0.78rem; color:var(--muted); }
+    .card-foot { display:flex; gap:8px; align-items:center; }
+    .card-foot .btn { flex:1; }
+    .dock { position:fixed; left:0; right:0; bottom:0; background:rgba(15,23,42,0.96); backdrop-filter:blur(12px); border-top:1px solid var(--line); padding:10px 14px; z-index:50; }
+    .dock-inner { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:6px; }
+    .now { display:flex; align-items:center; gap:10px; }
+    .now img { width:46px; height:46px; border-radius:8px; object-fit:cover; flex:none; background:#0f172a; }
+    .now-info { min-width:0; flex:1; }
+    .now-title { font-size:0.92rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .now-sub { font-size:0.76rem; color:var(--muted); }
+    .dock-btns { display:flex; gap:6px; }
+    .dock-btns button { padding:7px 11px; border-radius:8px; border:none; background:#334155; color:#fff; font-weight:700; cursor:pointer; }
+    audio { width:100%; height:36px; }
+    .err { font-size:0.8rem; color:#fbbf24; margin-bottom:8px; min-height:18px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>KHO LƯU TRỮ BY HPHONG</h1>
-    <div class="status" id="status">Đang tải songs.json...</div>
+
+    <div class="topbar">
+      <div class="status" id="status">Đang tải songs.json...</div>
+      <div class="actions">
+        <button class="btn" id="toggleAdd">+ Thêm nhạc & ảnh</button>
+        <button class="btn btn-sub" id="toggleExport">Copy JSON lên GitHub</button>
+      </div>
+    </div>
+
+    <div class="panel" id="addPanel">
+      <div class="row">
+        <input id="inName" type="text" placeholder="Tên bài nhạc (VD: NST GO TOI VOL 4 - DJ HQBABI)">
+        <input id="inArtist" type="text" placeholder="Nghệ sĩ / DJ (mặc định: DJ HQBABI)">
+        <input id="inUrl" type="url" placeholder="Link MP3 trực tiếp (GitHub Releases)">
+        <input id="inCover" type="url" placeholder="Link ảnh bìa (.jpg / .png / .webp)">
+        <input id="inSize" type="text" placeholder="Dung lượng (không bắt buộc, VD: 95 MB)">
+      </div>
+      <div class="actions">
+        <button class="btn btn-ok" id="btnAdd">Lưu vào danh sách</button>
+        <button class="btn btn-sub" id="btnCloseAdd">Đóng</button>
+      </div>
+      <div class="note">* Nhớ up cả MP3 và ảnh lên Release trước rồi dán link. Sau khi lưu, bấm Copy JSON và dán đè vào <b>songs.json</b> trên GitHub.</div>
+    </div>
+
+    <div class="panel" id="exportPanel">
+      <textarea id="jsonOut" readonly></textarea>
+      <div class="actions" style="margin-top:8px;">
+        <button class="btn btn-ok" id="btnCopyJson">Copy toàn bộ JSON</button>
+        <button class="btn btn-sub" id="btnResetLocal">Xóa bài thêm tạm</button>
+      </div>
+      <div class="note" id="copyMsg"></div>
+    </div>
+
+    <div class="err" id="errBox"></div>
     <div class="grid" id="list"></div>
   </div>
 
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="now">
+        <img id="dockCover" src="" alt="">
+        <div class="now-info">
+          <div class="now-title" id="dockTitle">Chưa chọn bài</div>
+          <div class="now-sub" id="dockArtist">DJ HQBABI</div>
+        </div>
+        <div class="dock-btns">
+          <button id="btnPrev" type="button">⏮</button>
+          <button id="btnNext" type="button">⏭</button>
+        </div>
+      </div>
+      <audio id="player" controls playsinline webkit-playsinline preload="metadata"></audio>
+    </div>
+  </div>
+
   <script>
+    const LOCAL_KEY = "hphong_extra_songs_v3";
+    const FALLBACK_COVER = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
+      '<rect width="512" height="512" fill="#0f172a"/>' +
+      '<circle cx="256" cy="230" r="80" fill="#ec4899" fill-opacity="0.25" stroke="#f472b6" stroke-width="4"/>' +
+      '<polygon points="236,192 300,230 236,268" fill="#f472b6"/>' +
+      '<text x="256" y="385" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-size="30" font-weight="700">DJ HQBABI</text>' +
+      '</svg>'
+    );
+
+    const player = document.getElementById("player");
     const statusEl = document.getElementById("status");
     const listEl = document.getElementById("list");
+    const errBox = document.getElementById("errBox");
+    const dockCover = document.getElementById("dockCover");
+    const dockTitle = document.getElementById("dockTitle");
+    const dockArtist = document.getElementById("dockArtist");
 
-    function stopOthers(current) {
-      document.querySelectorAll("audio").forEach(a => { if (a !== current) a.pause(); });
+    let baseSongs = [];
+    let songs = [];
+    let currentIdx = -1;
+
+    function getExtra() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function saveExtra(arr) { localStorage.setItem(LOCAL_KEY, JSON.stringify(arr)); }
+
+    function getCover(s) {
+      return (s && s.cover && s.cover.trim()) ? s.cover.trim() : FALLBACK_COVER;
     }
 
-    function audioErrText(audio) {
-      const e = audio.error;
-      if (!e) return "";
-      const map = { 1: "Bị hủy tải", 2: "Lỗi mạng / chặn stream", 3: "Lỗi giải mã file", 4: "Không hỗ trợ định dạng / link" };
-      return map[e.code] || ("Lỗi #" + e.code);
+    function syncMediaSession(song) {
+      if (!("mediaSession" in navigator) || !song) return;
+      const cover = getCover(song);
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: song.name || "Untitled",
+          artist: song.artist || "DJ HQBABI",
+          album: "KHO LƯU TRỮ BY HPHONG",
+          artwork: [
+            { src: cover, sizes: "512x512", type: "image/jpeg" }
+          ]
+        });
+        navigator.mediaSession.setActionHandler("play", () => player.play());
+        navigator.mediaSession.setActionHandler("pause", () => player.pause());
+        navigator.mediaSession.setActionHandler("previoustrack", () => playAt(currentIdx - 1));
+        navigator.mediaSession.setActionHandler("nexttrack", () => playAt(currentIdx + 1));
+      } catch {}
     }
+
+    function playAt(index, autoPlay = true) {
+      if (!songs.length) return;
+      currentIdx = (index + songs.length) % songs.length;
+      const s = songs[currentIdx];
+      errBox.textContent = "";
+
+      dockCover.src = getCover(s);
+      dockTitle.textContent = s.name;
+      dockArtist.textContent = s.artist || "DJ HQBABI";
+
+      document.querySelectorAll(".card").forEach((el, i) => {
+        el.classList.toggle("active", i === currentIdx);
+      });
+
+      player.src = s.url;
+      syncMediaSession(s);
+      if (autoPlay) {
+        player.play().catch(() => {});
+      }
+    }
+
+    function render() {
+      const extra = getExtra();
+      songs = [...baseSongs, ...extra];
+      statusEl.textContent = `Đã tải ${songs.length} bài từ songs.json` + (extra.length ? ` (+${extra.length} bài tạm)` : "");
+      document.getElementById("jsonOut").value = JSON.stringify(songs, null, 2);
+
+      listEl.innerHTML = songs.map((s, i) => `
+        <div class="card ${i === currentIdx ? "active" : ""}" onclick="playAt(${i})">
+          <img class="cover" src="${getCover(s)}" alt="${s.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}';">
+          <div class="title">${s.name}</div>
+          <div class="meta">${s.artist || "DJ HQBABI"}${s.size ? " • " + s.size : ""}</div>
+          <div class="card-foot" onclick="event.stopPropagation()">
+            <button class="btn" type="button" onclick="playAt(${i})">Phát</button>
+            <a class="btn btn-sub" href="${s.url}" target="_blank" rel="noopener">Mở / Tải</a>
+          </div>
+        </div>
+      `).join("");
+
+      if (currentIdx === -1 && songs.length) {
+        dockCover.src = getCover(songs[0]);
+      }
+    }
+
+    player.addEventListener("ended", () => playAt(currentIdx + 1));
+    player.addEventListener("error", () => {
+      const code = player.error ? player.error.code : 0;
+      errBox.textContent = `Không phát được bài hiện tại (mã lỗi ${code}). Kiểm tra lại link MP3 hoặc định dạng trên Safari.`;
+    });
+
+    document.getElementById("btnPrev").onclick = () => playAt(currentIdx - 1);
+    document.getElementById("btnNext").onclick = () => playAt(currentIdx + 1);
+
+    const addPanel = document.getElementById("addPanel");
+    const exportPanel = document.getElementById("exportPanel");
+    document.getElementById("toggleAdd").onclick = () => { exportPanel.classList.remove("show"); addPanel.classList.toggle("show"); };
+    document.getElementById("btnCloseAdd").onclick = () => addPanel.classList.remove("show");
+    document.getElementById("toggleExport").onclick = () => {
+      addPanel.classList.remove("show");
+      document.getElementById("jsonOut").value = JSON.stringify(songs, null, 2);
+      exportPanel.classList.toggle("show");
+    };
+
+    document.getElementById("btnAdd").onclick = () => {
+      const name = document.getElementById("inName").value.trim();
+      const artist = document.getElementById("inArtist").value.trim() || "DJ HQBABI";
+      const url = document.getElementById("inUrl").value.trim();
+      const cover = document.getElementById("inCover").value.trim();
+      const size = document.getElementById("inSize").value.trim();
+      if (!name || !url) { alert("Nhập đủ Tên bài và Link MP3."); return; }
+
+      const nextId = songs.length ? Math.max(...songs.map(x => Number(x.id) || 0)) + 1 : 1;
+      const extra = getExtra();
+      const item = { id: nextId, name, artist, type: "music", size, source: "GitHub Releases", url };
+      if (cover) item.cover = cover;
+      extra.push(item);
+      saveExtra(extra);
+
+      ["inName","inArtist","inUrl","inCover","inSize"].forEach(id => document.getElementById(id).value = "");
+      addPanel.classList.remove("show");
+      render();
+      exportPanel.classList.add("show");
+    };
+
+    document.getElementById("btnCopyJson").onclick = async () => {
+      const txt = document.getElementById("jsonOut").value;
+      try { await navigator.clipboard.writeText(txt); }
+      catch { document.getElementById("jsonOut").select(); document.execCommand("copy"); }
+      document.getElementById("copyMsg").textContent = "Đã copy! Dán đè vào songs.json trên GitHub rồi Commit.";
+    };
+
+    document.getElementById("btnResetLocal").onclick = () => {
+      localStorage.removeItem(LOCAL_KEY);
+      render();
+    };
 
     async function init() {
       try {
         const res = await fetch("./songs.json?v=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const songs = await res.json();
-        statusEl.textContent = `Đã tải ${songs.length} bài từ songs.json`;
-
-        listEl.innerHTML = songs.map((s, i) => `
-          <div class="card">
-            <div class="title">${s.name}</div>
-            <div class="meta">${s.size || ""} • ${s.source || ""}</div>
-            <audio id="aud-${i}" controls preload="none" playsinline webkit-playsinline onplay="stopOthers(this)">
-              <source src="${s.url}" type="audio/mpeg">
-            </audio>
-            <div class="err" id="err-${i}"></div>
-            <a class="btn" href="${s.url}" target="_blank" rel="noopener">Mở / Tải trực tiếp</a>
-          </div>
-        `).join("");
-
-        songs.forEach((_, i) => {
-          const aud = document.getElementById("aud-" + i);
-          const err = document.getElementById("err-" + i);
-          aud.addEventListener("error", () => { err.textContent = audioErrText(aud); });
-          aud.addEventListener("loadedmetadata", () => { err.textContent = ""; });
-        });
-      } catch (err) {
-        statusEl.textContent = "Lỗi đọc songs.json: " + err.message;
+        baseSongs = await res.json();
+      } catch (e) {
+        statusEl.textContent = "Lỗi đọc songs.json: " + e.message;
       }
+      render();
     }
-
     init();
   </script>
 </body>
