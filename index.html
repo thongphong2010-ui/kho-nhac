@@ -8,11 +8,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kho HPhong">
   <style>
-    :root { --bg:#0b1120; --card:#151e32; --line:#26334d; --text:#f1f5f9; --muted:#94a3b8; --pink:#ec4899; }
+    :root { --bg:#0b1120; --card:#151e32; --line:#26334d; --text:#f1f5f9; --muted:#94a3b8; --pink:#ec4899; --red:#ef4444; }
     * { box-sizing:border-box; }
-    body { margin:0; padding:16px 16px 124px; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); }
+    body { margin:0; padding:16px 16px 128px; font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); }
     .wrap { max-width:960px; margin:0 auto; }
-    h1 { text-align:center; font-size:1.5rem; margin:6px 0 12px; color:#f472b6; }
+    h1 { text-align:center; font-size:1.45rem; margin:6px 0 12px; color:#f472b6; }
+    .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
+    .tab { padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--muted); font-weight:700; font-size:0.88rem; cursor:pointer; }
+    .tab.active { background:var(--pink); border-color:var(--pink); color:#fff; }
+    .tab.yt.active { background:var(--red); border-color:var(--red); color:#fff; }
     .topbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
     .status { font-size:0.85rem; color:var(--muted); }
     .actions { display:flex; gap:8px; flex-wrap:wrap; }
@@ -28,11 +32,15 @@
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:12px; }
     .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; cursor:pointer; }
     .card.active { border-color:#f472b6; box-shadow:0 0 0 1px #f472b6; }
-    .cover { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:10px; background:#0f172a; border:1px solid var(--line); }
+    .cover { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:10px; background:#0f172a; border:1px solid var(--line); }
     .title { font-weight:700; font-size:0.95rem; word-break:break-word; }
     .meta { font-size:0.78rem; color:var(--muted); }
     .card-foot { display:flex; gap:8px; align-items:center; }
     .card-foot .btn { flex:1; }
+    .yt-box { display:none; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:14px; }
+    .yt-box.show { display:block; }
+    .yt-frame-wrap { position:relative; width:100%; aspect-ratio:16/9; border-radius:10px; overflow:hidden; background:#000; }
+    .yt-frame-wrap iframe { width:100%; height:100%; border:0; }
     .dock { position:fixed; left:0; right:0; bottom:0; background:rgba(15,23,42,0.96); backdrop-filter:blur(12px); border-top:1px solid var(--line); padding:10px 14px; z-index:50; }
     .dock-inner { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:6px; }
     .now { display:flex; align-items:center; gap:10px; }
@@ -50,43 +58,55 @@
   <div class="wrap">
     <h1>KHO LƯU TRỮ BY HPHONG</h1>
 
+    <div class="tabs">
+      <button class="tab active" id="tabDj" type="button">DJ HQBABI (MP3)</button>
+      <button class="tab yt" id="tabYt" type="button">Nhạc YouTube</button>
+    </div>
+
     <div class="topbar">
-      <div class="status" id="status">Đang tải songs.json...</div>
+      <div class="status" id="status">Đang tải...</div>
       <div class="actions">
-        <button class="btn" id="toggleAdd">+ Thêm nhạc & ảnh</button>
-        <button class="btn btn-sub" id="toggleExport">Copy JSON lên GitHub</button>
+        <button class="btn" id="toggleAdd" type="button">+ Thêm nhạc & ảnh</button>
+        <button class="btn btn-sub" id="toggleExport" type="button">Copy JSON</button>
       </div>
     </div>
 
     <div class="panel" id="addPanel">
       <div class="row">
-        <input id="inName" type="text" placeholder="Tên bài nhạc (VD: NST GO TOI VOL 4 - DJ HQBABI)">
-        <input id="inArtist" type="text" placeholder="Nghệ sĩ / DJ (mặc định: DJ HQBABI)">
-        <input id="inUrl" type="url" placeholder="Link MP3 trực tiếp (GitHub Releases)">
-        <input id="inCover" type="url" placeholder="Link ảnh bìa (.jpg / .png / .webp)">
-        <input id="inSize" type="text" placeholder="Dung lượng (không bắt buộc, VD: 95 MB)">
+        <input id="inName" type="text" placeholder="Tên bài nhạc">
+        <input id="inArtist" type="text" placeholder="Nghệ sĩ / Kênh (mặc định: DJ HQBABI hoặc YouTube)">
+        <input id="inUrl" type="url" placeholder="Link MP3 (tab DJ) hoặc Link / ID YouTube (tab YouTube)">
+        <input id="inCover" type="url" placeholder="Link ảnh bìa (.jpg / .png / .webp, không bắt buộc)">
+        <input id="inSize" type="text" placeholder="Dung lượng / Ghi chú (không bắt buộc)">
       </div>
       <div class="actions">
-        <button class="btn btn-ok" id="btnAdd">Lưu vào danh sách</button>
-        <button class="btn btn-sub" id="btnCloseAdd">Đóng</button>
+        <button class="btn btn-ok" id="btnAdd" type="button">Lưu vào danh sách</button>
+        <button class="btn btn-sub" id="btnCloseAdd" type="button">Đóng</button>
       </div>
-      <div class="note">* Nhớ up cả MP3 và ảnh lên Release trước rồi dán link. Sau khi lưu, bấm Copy JSON và dán đè vào <b>songs.json</b> trên GitHub.</div>
+      <div class="note" id="addNote">* Tab DJ: lưu tạm trên máy rồi bấm Copy JSON dán đè vào <b>songs.json</b>. Tab YouTube: lưu trong trình duyệt này (hỗ trợ dán link watch/shorts/youtu.be hoặc ID).</div>
     </div>
 
     <div class="panel" id="exportPanel">
       <textarea id="jsonOut" readonly></textarea>
       <div class="actions" style="margin-top:8px;">
-        <button class="btn btn-ok" id="btnCopyJson">Copy toàn bộ JSON</button>
-        <button class="btn btn-sub" id="btnResetLocal">Xóa bài thêm tạm</button>
+        <button class="btn btn-ok" id="btnCopyJson" type="button">Copy JSON</button>
+        <button class="btn btn-sub" id="btnResetLocal" type="button">Xóa mục thêm tạm của tab này</button>
       </div>
       <div class="note" id="copyMsg"></div>
+    </div>
+
+    <div class="yt-box" id="ytBox">
+      <div class="yt-frame-wrap">
+        <iframe id="ytFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="note" id="ytNowText">Chọn 1 bài YouTube bên dưới để phát.</div>
     </div>
 
     <div class="err" id="errBox"></div>
     <div class="grid" id="list"></div>
   </div>
 
-  <div class="dock">
+  <div class="dock" id="djDock">
     <div class="dock-inner">
       <div class="now">
         <img id="dockCover" src="" alt="">
@@ -104,134 +124,189 @@
   </div>
 
   <script>
-    const LOCAL_KEY = "hphong_extra_songs_v3";
+    const DJ_EXTRA_KEY = "hphong_dj_extra_v1";
+    const YT_KEY = "hphong_yt_songs_v1";
     const FALLBACK_COVER = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
-      '<rect width="512" height="512" fill="#0f172a"/>' +
-      '<circle cx="256" cy="230" r="80" fill="#ec4899" fill-opacity="0.25" stroke="#f472b6" stroke-width="4"/>' +
-      '<polygon points="236,192 300,230 236,268" fill="#f472b6"/>' +
-      '<text x="256" y="385" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-size="30" font-weight="700">DJ HQBABI</text>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">' +
+      '<rect width="640" height="400" fill="#0f172a"/>' +
+      '<circle cx="320" cy="180" r="64" fill="#ec4899" fill-opacity="0.22" stroke="#f472b6" stroke-width="3"/>' +
+      '<polygon points="304,150 356,180 304,210" fill="#f472b6"/>' +
+      '<text x="320" y="295" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="24" font-weight="700">HPHONG</text>' +
       '</svg>'
     );
+
+    const DEFAULT_YT = [
+      { id: "yt1", name: "Nhạc Chill / Lofi mẫu", artist: "YouTube", videoId: "jfKfPfyJRdk", cover: "https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg" }
+    ];
 
     const player = document.getElementById("player");
     const statusEl = document.getElementById("status");
     const listEl = document.getElementById("list");
     const errBox = document.getElementById("errBox");
-    const dockCover = document.getElementById("dockCover");
-    const dockTitle = document.getElementById("dockTitle");
-    const dockArtist = document.getElementById("dockArtist");
+    const ytBox = document.getElementById("ytBox");
+    const ytFrame = document.getElementById("ytFrame");
+    const ytNowText = document.getElementById("ytNowText");
+    const djDock = document.getElementById("djDock");
 
-    let baseSongs = [];
-    let songs = [];
-    let currentIdx = -1;
+    let mode = "dj";
+    let baseDj = [];
+    let djSongs = [];
+    let ytSongs = [];
+    let currentDjIdx = -1;
+    let currentYtIdx = -1;
 
-    function getExtra() {
-      try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); }
-      catch { return []; }
+    function loadJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch { return fallback; }
     }
-    function saveExtra(arr) { localStorage.setItem(LOCAL_KEY, JSON.stringify(arr)); }
+    function saveJson(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
-    function getCover(s) {
-      return (s && s.cover && s.cover.trim()) ? s.cover.trim() : FALLBACK_COVER;
+    function extractYtId(input) {
+      const s = (input || "").trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:v=|\/embed\/|\/shorts\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function getCover(item) {
+      if (item.cover && item.cover.trim()) return item.cover.trim();
+      if (item.videoId) return `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
+      return FALLBACK_COVER;
     }
 
     function syncMediaSession(song) {
       if (!("mediaSession" in navigator) || !song) return;
-      const cover = getCover(song);
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: song.name || "Untitled",
           artist: song.artist || "DJ HQBABI",
           album: "KHO LƯU TRỮ BY HPHONG",
-          artwork: [
-            { src: cover, sizes: "512x512", type: "image/jpeg" }
-          ]
+          artwork: [{ src: getCover(song), sizes: "512x512", type: "image/jpeg" }]
         });
         navigator.mediaSession.setActionHandler("play", () => player.play());
         navigator.mediaSession.setActionHandler("pause", () => player.pause());
-        navigator.mediaSession.setActionHandler("previoustrack", () => playAt(currentIdx - 1));
-        navigator.mediaSession.setActionHandler("nexttrack", () => playAt(currentIdx + 1));
+        navigator.mediaSession.setActionHandler("previoustrack", () => playDj(currentDjIdx - 1));
+        navigator.mediaSession.setActionHandler("nexttrack", () => playDj(currentDjIdx + 1));
       } catch {}
     }
 
-    function playAt(index, autoPlay = true) {
-      if (!songs.length) return;
-      currentIdx = (index + songs.length) % songs.length;
-      const s = songs[currentIdx];
+    function playDj(idx) {
+      if (!djSongs.length) return;
+      currentDjIdx = (idx + djSongs.length) % djSongs.length;
+      const s = djSongs[currentDjIdx];
       errBox.textContent = "";
-
-      dockCover.src = getCover(s);
-      dockTitle.textContent = s.name;
-      dockArtist.textContent = s.artist || "DJ HQBABI";
-
-      document.querySelectorAll(".card").forEach((el, i) => {
-        el.classList.toggle("active", i === currentIdx);
-      });
-
+      document.getElementById("dockCover").src = getCover(s);
+      document.getElementById("dockTitle").textContent = s.name;
+      document.getElementById("dockArtist").textContent = s.artist || "DJ HQBABI";
       player.src = s.url;
       syncMediaSession(s);
-      if (autoPlay) {
-        player.play().catch(() => {});
-      }
+      player.play().catch(() => {});
+      render();
+    }
+
+    function playYt(idx) {
+      if (!ytSongs.length) return;
+      currentYtIdx = (idx + ytSongs.length) % ytSongs.length;
+      const s = ytSongs[currentYtIdx];
+      errBox.textContent = "";
+      player.pause();
+      ytFrame.src = `https://www.youtube.com/embed/${s.videoId}?autoplay=1&playsinline=1`;
+      ytNowText.textContent = `Đang mở: ${s.name}`;
+      render();
     }
 
     function render() {
-      const extra = getExtra();
-      songs = [...baseSongs, ...extra];
-      statusEl.textContent = `Đã tải ${songs.length} bài từ songs.json` + (extra.length ? ` (+${extra.length} bài tạm)` : "");
-      document.getElementById("jsonOut").value = JSON.stringify(songs, null, 2);
+      const extraDj = loadJson(DJ_EXTRA_KEY, []);
+      djSongs = [...baseDj, ...extraDj];
+      ytSongs = loadJson(YT_KEY, DEFAULT_YT);
 
-      listEl.innerHTML = songs.map((s, i) => `
-        <div class="card ${i === currentIdx ? "active" : ""}" onclick="playAt(${i})">
-          <img class="cover" src="${getCover(s)}" alt="${s.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}';">
-          <div class="title">${s.name}</div>
-          <div class="meta">${s.artist || "DJ HQBABI"}${s.size ? " • " + s.size : ""}</div>
-          <div class="card-foot" onclick="event.stopPropagation()">
-            <button class="btn" type="button" onclick="playAt(${i})">Phát</button>
-            <a class="btn btn-sub" href="${s.url}" target="_blank" rel="noopener">Mở / Tải</a>
+      const isDj = mode === "dj";
+      document.getElementById("tabDj").classList.toggle("active", isDj);
+      document.getElementById("tabYt").classList.toggle("active", !isDj);
+      ytBox.classList.toggle("show", !isDj);
+      djDock.style.display = isDj ? "block" : "none";
+
+      document.getElementById("inUrl").placeholder = isDj
+        ? "Link MP3 trực tiếp (GitHub Releases)"
+        : "Link YouTube (watch, youtu.be, shorts) hoặc ID 11 ký tự";
+      document.getElementById("inArtist").placeholder = isDj
+        ? "Nghệ sĩ / DJ (mặc định: DJ HQBABI)"
+        : "Tên kênh / Nghệ sĩ (mặc định: YouTube)";
+
+      if (isDj) {
+        statusEl.textContent = `DJ HQBABI: ${djSongs.length} bài` + (extraDj.length ? ` (+${extraDj.length} tạm)` : "");
+        document.getElementById("jsonOut").value = JSON.stringify(djSongs, null, 2);
+        listEl.innerHTML = djSongs.map((s, i) => `
+          <div class="card ${i === currentDjIdx ? "active" : ""}" onclick="playDj(${i})">
+            <img class="cover" src="${getCover(s)}" alt="${s.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}';">
+            <div class="title">${s.name}</div>
+            <div class="meta">${s.artist || "DJ HQBABI"}${s.size ? " • " + s.size : ""}</div>
+            <div class="card-foot" onclick="event.stopPropagation()">
+              <button class="btn" type="button" onclick="playDj(${i})">Phát</button>
+              <a class="btn btn-sub" href="${s.url}" target="_blank" rel="noopener">Mở / Tải</a>
+            </div>
           </div>
-        </div>
-      `).join("");
-
-      if (currentIdx === -1 && songs.length) {
-        dockCover.src = getCover(songs[0]);
+        `).join("");
+        if (currentDjIdx === -1 && djSongs.length) {
+          document.getElementById("dockCover").src = getCover(djSongs[0]);
+        }
+      } else {
+        statusEl.textContent = `Nhạc YouTube: ${ytSongs.length} bài`;
+        document.getElementById("jsonOut").value = JSON.stringify(ytSongs, null, 2);
+        listEl.innerHTML = ytSongs.map((s, i) => `
+          <div class="card ${i === currentYtIdx ? "active" : ""}" onclick="playYt(${i})">
+            <img class="cover" src="${getCover(s)}" alt="${s.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_COVER}';">
+            <div class="title">${s.name}</div>
+            <div class="meta">${s.artist || "YouTube"}</div>
+            <div class="card-foot" onclick="event.stopPropagation()">
+              <button class="btn" style="background:#ef4444" type="button" onclick="playYt(${i})">Mở trên web</button>
+              <a class="btn btn-sub" href="https://youtu.be/${s.videoId}" target="_blank" rel="noopener">App YTB</a>
+            </div>
+          </div>
+        `).join("");
       }
     }
 
-    player.addEventListener("ended", () => playAt(currentIdx + 1));
+    document.getElementById("tabDj").onclick = () => { mode = "dj"; render(); };
+    document.getElementById("tabYt").onclick = () => { mode = "yt"; render(); };
+    document.getElementById("btnPrev").onclick = () => playDj(currentDjIdx - 1);
+    document.getElementById("btnNext").onclick = () => playDj(currentDjIdx + 1);
+    player.addEventListener("ended", () => playDj(currentDjIdx + 1));
     player.addEventListener("error", () => {
       const code = player.error ? player.error.code : 0;
-      errBox.textContent = `Không phát được bài hiện tại (mã lỗi ${code}). Kiểm tra lại link MP3 hoặc định dạng trên Safari.`;
+      errBox.textContent = `Lỗi phát MP3 (mã ${code}). Kiểm tra lại link trên GitHub Releases.`;
     });
-
-    document.getElementById("btnPrev").onclick = () => playAt(currentIdx - 1);
-    document.getElementById("btnNext").onclick = () => playAt(currentIdx + 1);
 
     const addPanel = document.getElementById("addPanel");
     const exportPanel = document.getElementById("exportPanel");
     document.getElementById("toggleAdd").onclick = () => { exportPanel.classList.remove("show"); addPanel.classList.toggle("show"); };
     document.getElementById("btnCloseAdd").onclick = () => addPanel.classList.remove("show");
-    document.getElementById("toggleExport").onclick = () => {
-      addPanel.classList.remove("show");
-      document.getElementById("jsonOut").value = JSON.stringify(songs, null, 2);
-      exportPanel.classList.toggle("show");
-    };
+    document.getElementById("toggleExport").onclick = () => { addPanel.classList.remove("show"); exportPanel.classList.toggle("show"); };
 
     document.getElementById("btnAdd").onclick = () => {
       const name = document.getElementById("inName").value.trim();
-      const artist = document.getElementById("inArtist").value.trim() || "DJ HQBABI";
-      const url = document.getElementById("inUrl").value.trim();
+      const artist = document.getElementById("inArtist").value.trim();
+      const rawUrl = document.getElementById("inUrl").value.trim();
       const cover = document.getElementById("inCover").value.trim();
       const size = document.getElementById("inSize").value.trim();
-      if (!name || !url) { alert("Nhập đủ Tên bài và Link MP3."); return; }
+      if (!name || !rawUrl) { alert("Nhập đủ Tên bài và Link."); return; }
 
-      const nextId = songs.length ? Math.max(...songs.map(x => Number(x.id) || 0)) + 1 : 1;
-      const extra = getExtra();
-      const item = { id: nextId, name, artist, type: "music", size, source: "GitHub Releases", url };
-      if (cover) item.cover = cover;
-      extra.push(item);
-      saveExtra(extra);
+      if (mode === "dj") {
+        const extra = loadJson(DJ_EXTRA_KEY, []);
+        const nextId = djSongs.length ? Math.max(...djSongs.map(x => Number(x.id) || 0)) + 1 : 1;
+        const item = { id: nextId, name, artist: artist || "DJ HQBABI", type: "music", size, source: "GitHub Releases", url: rawUrl };
+        if (cover) item.cover = cover;
+        extra.push(item);
+        saveJson(DJ_EXTRA_KEY, extra);
+      } else {
+        const videoId = extractYtId(rawUrl);
+        if (!videoId) { alert("Link hoặc ID YouTube không hợp lệ."); return; }
+        const list = loadJson(YT_KEY, DEFAULT_YT);
+        const item = { id: "yt_" + Date.now(), name, artist: artist || "YouTube", videoId };
+        if (cover) item.cover = cover;
+        list.push(item);
+        saveJson(YT_KEY, list);
+      }
 
       ["inName","inArtist","inUrl","inCover","inSize"].forEach(id => document.getElementById(id).value = "");
       addPanel.classList.remove("show");
@@ -243,11 +318,14 @@
       const txt = document.getElementById("jsonOut").value;
       try { await navigator.clipboard.writeText(txt); }
       catch { document.getElementById("jsonOut").select(); document.execCommand("copy"); }
-      document.getElementById("copyMsg").textContent = "Đã copy! Dán đè vào songs.json trên GitHub rồi Commit.";
+      document.getElementById("copyMsg").textContent = mode === "dj"
+        ? "Đã copy JSON DJ! Dán đè vào songs.json trên GitHub."
+        : "Đã copy danh sách YouTube (lưu backup).";
     };
 
     document.getElementById("btnResetLocal").onclick = () => {
-      localStorage.removeItem(LOCAL_KEY);
+      if (mode === "dj") localStorage.removeItem(DJ_EXTRA_KEY);
+      else localStorage.removeItem(YT_KEY);
       render();
     };
 
@@ -255,9 +333,9 @@
       try {
         const res = await fetch("./songs.json?v=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        baseSongs = await res.json();
+        baseDj = await res.json();
       } catch (e) {
-        statusEl.textContent = "Lỗi đọc songs.json: " + e.message;
+        errBox.textContent = "Không đọc được songs.json: " + e.message;
       }
       render();
     }
